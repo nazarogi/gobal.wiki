@@ -662,5 +662,289 @@ SELECT DISTINCT
         ),1,1,'') AS NAME 
 FROM TB_Data a
 	
- 		
+----------------------------------------------------------
+----------------------------------------------------------
+----------------------------------------------------------
+----------------------------------------------------------
+----------------------------------------------------------
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.util.ArrayList;
+
+public class genCode {
+
+	private static ArrayList<String> column = new ArrayList<String>();
+	private static ArrayList<String> name = new ArrayList<String>();
+	private static ArrayList<String> comm = new ArrayList<String>();
+	private static ArrayList<String> type = new ArrayList<String>();
+
+	private static String gbn = ":";
+
+	public static void main(String[] args) throws Exception {
+		String pGbn = "P1"; // <---******P: 프로시져
+
+		BufferedReader br = new BufferedReader(new FileReader("D:/LearningPortal/workspace/nazaro/src/genCode.txt"));
+
+		String[] splits = null;
+
+		if ("P".equals(pGbn)) {
+			String str = "";
+			String text = "";
+			String gbn = "▦";
+
+			while (true) {
+				str = br.readLine();
+				text += "\n" + str;
+
+				if (str == null)
+					break;
+			}
+
+			splits = text.split(gbn);
+			String inData[] = splits[0].split(",");
+			String key[] = splits[1].split(",");
+			String sql = splits[2];
+
+			for (int i = 1; i < key.length; i++) {
+				sql = sql.replaceAll(key[i].trim(), inData[i].replaceAll("\n", ""));
+				System.out.println(key[i].trim() + ":" + inData[i].trim());
+			}
+
+			System.out.println(sql);
+
+		} else {
+
+			while (true) {
+				String str = br.readLine();
+				if (str == null)
+					break;
+
+				splits = str.split(gbn);
+				column.add(splits[0].trim());
+				name.add(CamelUtil.convert2CamelCase(splits[0].trim()));
+				// name.add(splits[0].trim());
+				comm.add(splits[1].trim());
+				type.add(splits[2].trim());
+			}
+
+			ajaxGetVal();
+
+			proc();
+			insertSql();
+			updateSql();
+		}
+
+	}
+
+	private static void ajaxGetVal() {
+		System.out.println("==============ajaxGetVal=================");
+		String field = "";
+
+		System.out.println("jQuery================================");
+
+		for (int i = 0; i < name.size(); i++) {
+			field += ", \"" + name.get(i) + "\"";
+
+		}
+
+		System.out.println("columns : [\"chk:CHECKBOX\"" + field + "]");
+
+		System.out.println("\najax list================================");
+		field = "";
+		int num = 10;
+		String var = "";
+		// var rowNum ,creditId ,siteCode ,year ,titleCode ,gradDivision ,t
+		for (int i = 0; i < name.size(); i++) {
+
+			var += " ," + name.get(i);
+
+			field = "var " + name.get(i) + " = json." + name.get(i) + "[i].$text;";
+			System.out.println(field);
+		}
+
+		// System.out.println("\n\n\nvar rowNum"+var+";");
+
+		System.out.println("\n");
+		System.out.println("var tableToInsert = document.getElementById(\"crdtListTable\");");
+		System.out.println("var newTr = tableToInsert.insertRow(rowNum);");
+
+		for (int i = 0; i < name.size(); i++) {
+			System.out.println("var oCell" + (num + i) + " = newTr.insertCell(" + i + ");");
+		}
+
+		System.out.println("");
+		System.out.println("if(i==0){");
+		System.out.println("    newTr.className=\"Lfirst\";");
+		System.out.println("}");
+		System.out.println("if(i % 2 == 0){");
+		System.out.println("    newTr.bgColor = \"#EAEBEB\";");
+		System.out.println("}");
+
+		System.out.println("");
+		for (int i = 0; i < name.size(); i++) {
+			System.out.println("oCell" + (num + i) + ".align=\"center\";");
+		}
+
+		System.out.println("\n");
+		System.out.println("oCell" + num
+				+ ".innerHTML = \"<input type='checkbox' name='optn' ><input type='hidden' name='chkVal' value='N' size='1'><input type='hidden' name='creditId' value='\"+creditId+\"' >\";");
+		for (int i = 0; i < name.size(); i++) {
+
+			System.out.println("oCell" + (num + i + 1) + ".innerHTML = \"<input type='text' class='Ltext' id='" + name.get(i) + "'  name='" + name.get(i) + "'	value='\"+" + name.get(i)
+					+ "+\"' size='4' maxlength='4' disabled>\";");
+		}
+
+		System.out.println("\n");
+		System.out.println("oCell" + num
+				+ ".innerHTML = \"<input type='checkbox' name='optn' ><input type='hidden' name='chkVal' value='N' size='1'><input type='hidden' name='creditId' value='' >\";");
+		for (int i = 0; i < name.size(); i++) {
+
+			System.out.println("oCell" + (num + i + 1) + ".innerHTML = \"<input type='text' class='Ltext' id='" + name.get(i) + "'  name='" + name.get(i) + "'	value='' size='4' maxlength='4'>\";");
+		}
+
+		System.out.println("\n=================필수 값==================");
+		System.out.println("var optn = document.getElementsByName(\"optn\")[i];");
+		for (int i = 0; i < name.size(); i++) {
+			System.out.println("var " + name.get(i) + " = document.getElementsByName(\"" + name.get(i) + "\")[i]; //" + comm.get(i));
+		}
+
+		System.out.println("\n");
+		for (int i = 0; i < name.size(); i++) {
+			System.out.println("if (!f_checkRequired(" + name.get(i) + ", lavel_msg_" + name.get(i) + ")) {return;} //" + comm.get(i));
+		}
+
+		System.out.println("\n");
+		for (int i = 0; i < name.size(); i++) {
+			System.out.println("\n                //" + comm.get(i));
+			System.out.println("                if(!isNumber(" + name.get(i) + ")){\n                    alert(alert_msg_021);\n                    " + name.get(i)
+					+ ".focus();\n                    return;\n                }");
+		}
+
+		System.out.println("\n");
+		for (int i = 0; i < name.size(); i++) {
+			System.out.println("var lavel_msg_" + name.get(i) + " = \"<cmn:tran lbl='" + comm.get(i) + "'/>\";");
+		}
+
+		System.out.println("\n================ajax addQuery===============");
+		System.out.println("aJax.addQuery(\"optn\"		, optn.value);");
+		for (int i = 0; i < name.size(); i++) {
+
+			System.out.println("aJax.addQuery(\"" + name.get(i) + "\"		, " + name.get(i) + ".value);");
+		}
+
+	}
+
+	private static void cout(String str) {
+		System.out.println("==============<c:out=================");
+		String field = null;
+		for (int i = 0; i < name.size(); i++) {
+			field = str + "." + name.get(i);
+			field = "<c:out value=\"${" + field + "}\"/>";
+
+			System.out.println(field);
+		}
+	}
+
+	private static void insertSql() {
+		System.out.println("==============insertSql======GETDATE() @userSeq===========");
+
+		String cName = "";
+		String vName = "";
+		String field = "";
+
+		for (int i = 0; i < name.size(); i++) {
+
+			cName += "          , " + column.get(i) + "\n";
+			vName += "          , ${" + name.get(i) + "}\n";
+
+		}
+
+		field = "INSERT INTO inno.XXXX\n" + "          (" + cName.replaceFirst(",", "") + " ) values (" + vName.replaceFirst(",", "") + ")";
+
+		System.out.println(field);
+	}
+
+	private static void updateSql() {
+		System.out.println("==============updateSql=======GETDATE() @userSeq==========");
+
+		String field = "";
+
+		for (int i = 0; i < name.size(); i++) {
+			field += "     , " + column.get(i) + "=${" + name.get(i) + "}\n";
+
+		}
+		/*
+		 * UPDATE inno.T_LMS_CREDIT_SCHEME SET SITE_CODE = @siteCode, WHERE
+		 * CREDIT_ID = @creditId
+		 */
+		field = "UPDATE inno.XXXX\n" + "   SET " + field.replaceFirst(",", "") + " WHERE ";
+
+		System.out.println(field);
+	}
+
+	private static void proc() {
+		System.out.println("==============proc======GETDATE() @userSeq===========");
+
+		String proc = "";
+		String field = "";
+
+		for (int i = 0; i < name.size(); i++) {
+			proc += "${" + name.get(i) + "} ,\n";
+
+			field += "@" + name.get(i) + "                  " + type.get(i) + ",\n";
+
+		}
+
+		System.out.println("EXEC inno.XXXX" + proc + " ${userSeq}");
+		System.out.println("====================================================");
+		System.out.println(field + "@userSeq int");
+	}
+
+	private static void field() {
+		System.out.println("==============gridField=================");
+		String field = null;
+		for (int i = 0; i < name.size(); i++) {
+
+			field = ",{ label: '" + comm.get(i) + "'      ,name: '" + name.get(i) + "'   ,width: 100              ,editType: 'text'}";
+
+			System.out.println(field);
+		}
+	}
+
+	private static void gridField() {
+		System.out.println("==============gridField=================");
+		String field = null;
+		for (int i = 0; i < name.size(); i++) {
+
+			field = ",{ label: '" + comm.get(i) + "'      ,name: '" + name.get(i) + "'   ,width: 100              ,editType: 'text'}";
+
+			System.out.println(field);
+		}
+	}
+
+	private static String camal(String str) {
+		String[] tmp = str.split(":");
+		return "";
+
+	}
+
+	/*
+		SITE_CODE : VARCHAR(3) : 사이트 코드
+		SITE_CODE1 : VARCHAR(3) : 사이트 코드1
+		SITE_CODE2 : VARCHAR(3) : 사이트 코드2
+		SITE_CODE3 : VARCHAR(3) : 사이트 코드3
+	 */
+
+	/*
+	 * 앞에 전부 콤마 붙일것
+	 * 
+	 * ,'001' ,'' ▦ , @siteCode , @cateCode1 , @cateCode ▦
+	 * 
+	 * SELECT UCT.CAT_NAME + ' > ' + CT.CAT_NAME CAT_NAME
+	 */
+
+}
+
+
 	 
